@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PTAB Equity Grid</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f2f0eb;--surface:#fff;--border:#dedad2;--ink:#1a1916;--muted:#6b6760;
+  --accent:#1a4a8a;--accent-lt:#eef2f9;--green:#1a6040;--green-lt:#eef7f2;
+  --amber:#7a4f00;--amber-lt:#fdf6e3;--red:#8b1a1a;--red-lt:#fdf0f0;
+  --label-bg:#ece9e2;--row-even:#f8f7f4;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:28px 16px;font-size:13px}
+.wrap{max-width:1200px;margin:0 auto}
+.hdr{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:24px}
+.hdr-title{font-size:18px;font-weight:600;letter-spacing:-.3px}
+.hdr-sub{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:2px}
+.badge{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;background:var(--accent);color:#fff;padding:4px 10px;border-radius:2px;letter-spacing:.05em}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:20px;margin-bottom:16px}
+.card-title{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.notice{font-family:'DM Mono',monospace;font-size:11px;line-height:1.6;padding:9px 13px;border-radius:3px;margin:5px 0}
+.notice.info{background:var(--accent-lt);border-left:3px solid var(--accent);color:var(--accent)}
+.notice.ok  {background:var(--green-lt);border-left:3px solid var(--green);color:var(--green)}
+.notice.warn{background:var(--amber-lt);border-left:3px solid #c8860a;color:var(--amber)}
+.notice.err {background:var(--red-lt);border-left:3px solid var(--red);color:var(--red)}
+.tbl-wrap{overflow-x:auto}
+table.inp{border-collapse:collapse;width:100%}
+table.inp th{padding:8px 10px;font-size:10px;font-weight:600;letter-spacing:.05em;border:1px solid var(--border);text-align:center;white-space:nowrap}
+.th-lbl{background:var(--label-bg);color:var(--muted);text-align:left!important;width:180px}
+.th-sub{background:var(--accent);color:#fff}
+.th-cmp{background:var(--ink);color:#fff}
+table.inp td{padding:4px 5px;border:1px solid var(--border)}
+table.inp td.td-lbl{padding:7px 10px;font-size:11px;font-weight:500;color:var(--muted);background:var(--label-bg);white-space:nowrap}
+table.inp td input{width:100%;border:1px solid var(--border);border-radius:3px;padding:6px 8px;font-family:'DM Mono',monospace;font-size:12px;background:#fff;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s;min-width:155px}
+table.inp td input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-lt)}
+table.inp td input.pin-ok {border-color:var(--green)}
+table.inp td input.pin-err{border-color:var(--red);background:var(--red-lt)}
+.btn-row{display:flex;gap:8px;margin-top:16px;align-items:center;flex-wrap:wrap}
+.btn{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;padding:9px 22px;border:none;border-radius:4px;cursor:pointer;transition:all .15s}
+.btn-go {background:var(--accent);color:#fff}
+.btn-go:hover{background:#143d73}
+.btn-go:disabled{background:var(--border);color:var(--muted);cursor:not-allowed}
+.btn-dl {background:var(--green);color:#fff}
+.btn-dl:hover{background:#155232}
+.btn-rst{background:transparent;color:var(--ink);border:1.5px solid var(--border)}
+.btn-rst:hover{border-color:var(--ink)}
+.out-section{display:none}
+.out-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:4px}
+table.out{border-collapse:collapse;width:100%}
+table.out th{padding:9px 10px;font-size:10px;font-weight:600;letter-spacing:.05em;text-align:center;white-space:nowrap}
+.out-lbl-h{background:var(--label-bg);color:var(--muted);text-align:left!important;min-width:270px;font-size:11px}
+.out-sub-h{background:var(--accent);color:#fff;min-width:145px}
+.out-cmp-h{background:var(--ink);color:#fff;min-width:145px}
+table.out td{padding:6px 10px;border-top:1px solid var(--border);font-family:'DM Mono',monospace;font-size:11px;vertical-align:middle;text-align:center}
+table.out td.out-lbl{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;color:var(--muted);background:var(--label-bg);text-align:left}
+table.out tr:nth-child(even) td{background:var(--row-even)}
+table.out tr:nth-child(even) td.out-lbl{background:#e5e2db}
+table.out td[contenteditable="true"]:focus{outline:2px solid var(--accent);outline-offset:-2px;background:#fff}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <div>
+    <div class="hdr-title">PTAB Equity Grid</div>
+    <div class="hdr-sub">Cook County &middot; New Trier Township &middot; Assessment Year 2025</div>
+  </div>
+  <span class="badge">Section V &mdash; Comparable Sales Grid</span>
+</div>
+
+<div class="card">
+  <div class="card-title">Enter Properties</div>
+  <div class="notice info">Enter the 14-digit PIN and Total Assessed Value for each property, then click <strong>Complete Grid</strong>. All other fields are looked up automatically from the New Trier dataset and 2025 Residential PTAB Chart.</div>
+  <div class="tbl-wrap" style="margin-top:14px">
+    <table class="inp">
+      <thead>
+        <tr>
+          <th class="th-lbl"></th>
+          <th class="th-sub">Subject</th>
+          <th class="th-cmp">Comp #1</th>
+          <th class="th-cmp">Comp #2</th>
+          <th class="th-cmp">Comp #3</th>
+          <th class="th-cmp">Comp #4</th>
+        </tr>
+      </thead>
+      <tbody id="inp-body"></tbody>
+    </table>
+  </div>
+  <div id="inp-status"></div>
+  <div class="btn-row">
+    <button class="btn btn-go" id="go-btn" onclick="buildGrid()">Complete Grid</button>
+  </div>
+</div>
+
+<div class="out-section" id="out-section">
+  <div class="card">
+    <div class="card-title">Section V &mdash; Comparable Sales Grid</div>
+    <div id="out-notices"></div>
+    <div class="out-wrap" style="margin-top:12px">
+      <table class="out" id="out-tbl"></table>
+    </div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn btn-dl"  onclick="downloadCSV()">&#11015; Download CSV</button>
+      <button class="btn btn-rst" onclick="resetForm()">&#8592; Start Over</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+var NF = {
+  OVACLS:0, CURRENT_LAND:1, NEIGHBORHOOD:2, HOUSENO:3, DIR:4,
+  STREET:5, SUFFIX:6, CITY:7, FULL_BATH:8, HALF_BATH:9,
+  BUILDING_SQ_FT:10, LAND_SQ_FT:11, AGE:12, FIREPLACE:13,
+  SALE_DATE:14, SALE_AMOUNT:15
+};
+var PF = {
+  type_of_residence:0, ext_wall_material:1, num_apartments:2,
+  basement_type:3, central_air:4, garage_size:5
+};
+
+var ROWS = [
+  {id:'pin',        label:'a.   Property Index Number (P.I.N.)'},
+  {id:'address',    label:'b.   Address'},
+  {id:'nbhd',       label:'c.   Neighborhood Code'},
+  {id:'prox',       label:'d.   Proximity to Subject'},
+  {id:'land_sqft',  label:'e.   Total Land Sq. Ft.'},
+  {id:'design',     label:'f.   Design / Number of Stories'},
+  {id:'class_',     label:'g.   Class'},
+  {id:'exterior',   label:'h.   Exterior Construction'},
+  {id:'units',      label:'i.   Number of Dwelling Units in Building'},
+  {id:'age',        label:'j.   Age of Property'},
+  {id:'baths',      label:'k.   Number of Bathrooms'},
+  {id:'bldg_sqft',  label:'l.   Living Area (Square Feet)'},
+  {id:'bsmt',       label:'m.   Basement Area \u2014 Sq. Ft. (full/part)'},
+  {id:'fin_bsmt',   label:'n.   Finished Basement Area \u2014 Sq. Ft.'},
+  {id:'ac',         label:'o.   Air Conditioning (Yes or No)'},
+  {id:'fireplace',  label:'p.   Number of Fireplaces'},
+  {id:'garage',     label:'q.   Garage or Car Port'},
+  {id:'other',      label:'r.   Other Structures or Improvements'},
+  {id:'sale_date',  label:'s.   Date of Sale'},
+  {id:'sale_price', label:'t.   Sale Price'},
+  {id:'price_sqft', label:'u.   Sale Price per Square Foot'},
+  {id:'land_assmt', label:'v.   Land Assessment'},
+  {id:'impr_assmt', label:'w.   Improvement Assessment'},
+  {id:'total_assmt',label:'x.   Total Assessment'},
+  {id:'impr_sqft',  label:'y.   Improvement Assessment per Sq. Ft.'}
+];
+var COL_LABELS = ['Subject','Comp #1','Comp #2','Comp #3','Comp #4'];
+
+function cleanPIN(s){ return s.replace(/[-\s]/g,''); }
+function fmtPIN(p){
+  if(p.length!==14) return p;
+  return p.substr(0,2)+'-'+p.substr(2,2)+'-'+p.substr(4,3)+'-'+p.substr(7,3)+'-'+p.substr(10,4);
+}
+function nv(r,idx){
+  if(!r) return '';
+  var v=r[idx];
+  return (v!==null&&v!==undefined)?String(v).trim():'';
+}
+function fmtMoney(n){
+  if(!n||isNaN(n)||n<=0) return '';
+  return '$'+Math.round(n).toLocaleString('en-US');
+}
+
+function buildRecord(pin14, tavRaw, ntData, ptabData, colIdx){
+  var nt  = ntData   || null;
+  var pt  = ptabData || null;
+  var tav = parseFloat(String(tavRaw).replace(/[$,]/g,''))||0;
+  var land= parseFloat(nv(nt,NF.CURRENT_LAND))||0;
+  var impr= tav-land;
+  var sqft= parseFloat(nv(nt,NF.BUILDING_SQ_FT))||0;
+  var full= parseFloat(nv(nt,NF.FULL_BATH))||0;
+  var half= parseFloat(nv(nt,NF.HALF_BATH))||0;
+  var baths=(full||half)?String(full+half*0.1):'';
+  var saleDate =nv(nt,NF.SALE_DATE);
+  var saleAmt  =parseFloat(nv(nt,NF.SALE_AMOUNT))||0;
+  var salePrice=(saleDate&&saleAmt)?fmtMoney(saleAmt):'';
+  var priceSF  =(saleDate&&saleAmt&&sqft)?(saleAmt/sqft).toFixed(2):'';
+  var fp=nv(nt,NF.FIREPLACE);fp=(fp&&fp!=='0')?fp:'';
+  var acRaw=nv(pt,PF.central_air);
+  var ac=(acRaw==='Central A/C')?'Yes':(acRaw==='No Central A/C')?'No':'';
+  var unitsRaw=nv(pt,PF.num_apartments);
+  var units=(!unitsRaw||unitsRaw==='None')?'1':unitsRaw;
+  return {
+    pin:        fmtPIN(pin14),
+    address:    [nv(nt,NF.HOUSENO),nv(nt,NF.DIR),nv(nt,NF.STREET),nv(nt,NF.SUFFIX),nv(nt,NF.CITY)].filter(function(x){return x!=='';}).join(' '),
+    nbhd:       nv(nt,NF.NEIGHBORHOOD),
+    prox:       'N/A',
+    land_sqft:  nv(nt,NF.LAND_SQ_FT),
+    design:     nv(pt,PF.type_of_residence),
+    class_:     nv(nt,NF.OVACLS),
+    exterior:   nv(pt,PF.ext_wall_material),
+    units:      units,
+    age:        nv(nt,NF.AGE),
+    baths:      baths,
+    bldg_sqft:  nv(nt,NF.BUILDING_SQ_FT),
+    bsmt:       nv(pt,PF.basement_type),
+    fin_bsmt:   'N/A',
+    ac:         ac,
+    fireplace:  fp,
+    garage:     nv(pt,PF.garage_size),
+    other:      '',
+    sale_date:  saleDate,
+    sale_price: salePrice,
+    price_sqft: priceSF,
+    land_assmt: fmtMoney(land),
+    impr_assmt: impr?fmtMoney(impr):'',
+    total_assmt:tav ?fmtMoney(tav) :'',
+    impr_sqft:  (impr&&sqft)?(impr/sqft).toFixed(2):''
+  };
+}
+
+function buildInput(){
+  var tbody=document.getElementById('inp-body');
+  var defs=[
+    {id:'pin',label:'14-Digit PIN',           ph:'e.g. 05-07-217-017-0000'},
+    {id:'tav',label:'Total Assessed Value ($)',ph:'e.g. 183097'}
+  ];
+  for(var d=0;d<defs.length;d++){
+    var def=defs[d];
+    var tr=document.createElement('tr');
+    var h='<td class="td-lbl">'+def.label+'</td>';
+    for(var i=0;i<5;i++){
+      h+='<td><input type="text"'
+        +' id="'+def.id+'_'+i+'"'
+        +' placeholder="'+def.ph+'"'
+        +' oninput="onInput(this,\''+def.id+'\')"'
+        +'></td>';
+    }
+    tr.innerHTML=h;
+    tbody.appendChild(tr);
+  }
+}
+
+function onInput(el,type){
+  if(type!=='pin') return;
+  el.classList.remove('pin-ok','pin-err');
+  var d=cleanPIN(el.value.trim());
+  if(!d) return;
+  if(/^\d{14}$/.test(d)) el.classList.add('pin-ok');
+  else if(d.length>3)    el.classList.add('pin-err');
+}
+
+function buildGrid(){
+  var btn=document.getElementById('go-btn');
+  var status=document.getElementById('inp-status');
+
+  var entries=[];
+  for(var i=0;i<5;i++){
+    var pe=document.getElementById('pin_'+i);
+    var te=document.getElementById('tav_'+i);
+    var pin=pe?cleanPIN(pe.value.trim()):'';
+    var tav=te?te.value.trim():'';
+    if(pin) entries.push({colIdx:i,pin14:pin,tav:tav});
+  }
+
+  if(!entries.length){
+    status.innerHTML='<div class="notice err">Please enter at least one PIN.</div>';
+    return;
+  }
+
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner"></span>Looking up data\u2026';
+  status.innerHTML='';
+
+  // Fetch all PINs in parallel
+  var promises = entries.map(function(e){
+    return fetch('/api/pin/'+e.pin14)
+      .then(function(r){ return r.json(); })
+      .then(function(data){ return {entry:e, data:data}; })
+      .catch(function(err){ return {entry:e, data:{error:err.message}}; });
+  });
+
+  Promise.all(promises).then(function(results){
+    var warnings=[], records=[];
+    results.forEach(function(r){
+      var e=r.entry, d=r.data;
+      if(d.error){
+        warnings.push(fmtPIN(e.pin14)+' \u2014 lookup error: '+d.error);
+      } else {
+        if(!d.nt)   warnings.push(fmtPIN(e.pin14)+' \u2014 not found in New Trier dataset.');
+        if(!d.ptab) warnings.push(fmtPIN(e.pin14)+' \u2014 not found in 2025 PTAB Chart.');
+      }
+      records.push({colIdx:e.colIdx, record:buildRecord(e.pin14,e.tav,d.nt,d.ptab,e.colIdx)});
+    });
+    renderOutput(records,warnings);
+    btn.disabled=false;
+    btn.innerHTML='Complete Grid';
+  });
+}
+
+function renderOutput(records,warnings){
+  var outSection=document.getElementById('out-section');
+  var outTbl=document.getElementById('out-tbl');
+  var outNotices=document.getElementById('out-notices');
+  var notices='';
+  for(var w=0;w<warnings.length;w++)
+    notices+='<div class="notice warn">&#9888; '+warnings[w]+'</div>';
+  notices+='<div class="notice ok">&#10003; Grid complete. Click any cell to edit before downloading.</div>';
+  outNotices.innerHTML=notices;
+
+  var slots=[null,null,null,null,null];
+  records.forEach(function(r){ slots[r.colIdx]=r.record; });
+  var active=slots.filter(function(c){return c!==null;});
+
+  var html='<thead><tr><th class="out-lbl-h"></th>';
+  for(var ci=0;ci<active.length;ci++)
+    html+='<th class="'+(ci===0?'out-sub-h':'out-cmp-h')+'">'+COL_LABELS[ci]+'</th>';
+  html+='</tr></thead><tbody>';
+
+  ROWS.forEach(function(row){
+    html+='<tr><td class="out-lbl">'+row.label+'</td>';
+    active.forEach(function(rec){
+      var val=rec[row.id];
+      if(val===null||val===undefined) val='';
+      html+='<td contenteditable="true">'+val+'</td>';
+    });
+    html+='</tr>';
+  });
+  html+='</tbody>';
+  outTbl.innerHTML=html;
+  outSection.style.display='block';
+  outSection.scrollIntoView({behavior:'smooth'});
+}
+
+function downloadCSV(){
+  var tbl=document.getElementById('out-tbl');
+  var trs=tbl.querySelectorAll('tr');
+  var lines=[];
+  for(var i=0;i<trs.length;i++){
+    var cells=trs[i].querySelectorAll('th,td');
+    var cols=[];
+    for(var j=0;j<cells.length;j++)
+      cols.push('"'+(cells[j].innerText||'').replace(/"/g,'""')+'"');
+    lines.push(cols.join(','));
+  }
+  var blob=new Blob([lines.join('\n')],{type:'text/csv'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='PTAB_Section_V.csv';
+  a.click();
+}
+
+function resetForm(){
+  document.getElementById('out-section').style.display='none';
+  document.getElementById('inp-status').innerHTML='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.addEventListener('DOMContentLoaded', buildInput);
+</script>
+</body>
+</html>
